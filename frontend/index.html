@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Marrakech Éco-Guide IA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<header class="zellige text-white relative overflow-hidden">
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('ar')">ع</button>
+  </div>
+  <div class="header-content">
+    <div class="arch-svg">
+      <svg width="72" height="48" viewBox="0 0 72 48" fill="none">
+        <path d="M6 48 Q6 6 36 6 Q66 6 66 48" stroke="#c9973a" stroke-width="1.8" fill="none" opacity="0.8"/>
+        <circle cx="36" cy="6" r="4" fill="#c9973a" opacity="0.8"/>
+        <path d="M18 48 Q18 20 36 14 Q54 20 54 48" stroke="#c9973a" stroke-width="0.8" fill="none" opacity="0.3"/>
+      </svg>
+    </div>
+    <h1 class="hero-title" data-i18n="app-title">Marrakech Éco-Guide IA</h1>
+    <p class="hero-sub star-divider" data-i18n="app-sub">CIRCUIT RESPONSABLE · INCLUSIF · INTELLIGENT</p>
+    <p class="hero-desc" data-i18n="app-desc">Votre guide propulsé par Gemini IA pour découvrir Marrakech de manière éco-responsable</p>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num">12+</span><span class="stat-label" data-i18n="s1">Lieux curatés</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><span class="stat-num">5</span><span class="stat-label" data-i18n="s2">Profils inclusifs</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><span class="stat-num">CO₂↓</span><span class="stat-label" data-i18n="s3">Impact positif</span></div>
+    </div>
+  </div>
+  <div class="header-wave">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path d="M0,45 C360,80 1080,10 1440,45 L1440,70 L0,70 Z" fill="#fdf8f2"/>
+    </svg>
+  </div>
+</header>
+
+<main class="main-wrap">
+
+  <!-- FORM -->
+  <section class="card fade-in">
+    <h2 class="section-title" data-i18n="form-title">🎯 Personnalisez votre circuit</h2>
+
+    <!-- Profile -->
+    <div class="field-group">
+      <label class="field-label" data-i18n="lbl-profile">Profil voyageur</label>
+      <div class="profile-grid">
+        <div class="profile-card selected" data-v="touriste" onclick="selectProfile(this)">
+          <div class="profile-icon">🧳</div><div class="profile-name" data-i18n="p1">Solo</div>
+        </div>
+        <div class="profile-card" data-v="famille" onclick="selectProfile(this)">
+          <div class="profile-icon">👨‍👩‍👧</div><div class="profile-name" data-i18n="p2">Famille</div>
+        </div>
+        <div class="profile-card" data-v="senior" onclick="selectProfile(this)">
+          <div class="profile-icon">👴</div><div class="profile-name" data-i18n="p3">Senior</div>
+        </div>
+        <div class="profile-card" data-v="pmr" onclick="selectProfile(this)">
+          <div class="profile-icon">♿</div><div class="profile-name" data-i18n="p4">PMR</div>
+        </div>
+        <div class="profile-card" data-v="femme_solo" onclick="selectProfile(this)">
+          <div class="profile-icon">👩</div><div class="profile-name" data-i18n="p5">Femme solo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interests -->
+    <div class="field-group">
+      <label class="field-label" data-i18n="lbl-interests">Centres d'intérêt</label>
+      <div class="chips-row">
+        <span class="chip selected" data-v="artisanat" onclick="toggleChip(this)">🏺 <span data-i18n="i1">Artisanat</span></span>
+        <span class="chip" data-v="jardin" onclick="toggleChip(this)">🌿 <span data-i18n="i2">Jardins</span></span>
+        <span class="chip" data-v="histoire" onclick="toggleChip(this)">🕌 <span data-i18n="i3">Histoire</span></span>
+        <span class="chip" data-v="gastronomie" onclick="toggleChip(this)">🍜 <span data-i18n="i4">Gastronomie</span></span>
+        <span class="chip" data-v="nature" onclick="toggleChip(this)">🌺 <span data-i18n="i5">Nature</span></span>
+        <span class="chip" data-v="musees" onclick="toggleChip(this)">🏛️ <span data-i18n="i6">Musées</span></span>
+      </div>
+    </div>
+
+    <!-- Duration -->
+    <div class="field-group">
+      <div class="range-header">
+        <label class="field-label" data-i18n="lbl-duree">Durée du séjour</label>
+        <span id="duree-label" class="range-val">1 jour</span>
+      </div>
+      <input type="range" id="duree" min="1" max="5" value="1" class="range-input" oninput="updateDuree(this.value)"/>
+      <div class="range-ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TRANSPORT MODE (remplace le toggle Green Route)
+    ══════════════════════════════════════════════════════════ -->
+    <div class="field-group">
+      <label class="field-label" data-i18n="lbl-transport">🚦 Mode de transport préféré</label>
+      <div class="transport-grid">
+        <div class="transport-card selected" data-v="a_pied" onclick="selectTransport(this)">
+          <div class="transport-icon">🚶</div>
+          <div class="transport-name" data-i18n="tr1">À pied</div>
+          <div class="transport-eco eco-tag" data-i18n="tr1e">0 CO₂</div>
+        </div>
+        <div class="transport-card" data-v="velo" onclick="selectTransport(this)">
+          <div class="transport-icon">🚲</div>
+          <div class="transport-name" data-i18n="tr2">Vélo</div>
+          <div class="transport-eco eco-tag" data-i18n="tr2e">0 CO₂</div>
+        </div>
+        <div class="transport-card" data-v="caleche" onclick="selectTransport(this)">
+          <div class="transport-icon">🐎</div>
+          <div class="transport-name" data-i18n="tr3">Calèche</div>
+          <div class="transport-eco eco-tag" data-i18n="tr3e">0 CO₂</div>
+        </div>
+        <div class="transport-card" data-v="bus" onclick="selectTransport(this)">
+          <div class="transport-icon">🚌</div>
+          <div class="transport-name" data-i18n="tr4">Bus local</div>
+          <div class="transport-eco neutral-tag" data-i18n="tr4e">Faible CO₂</div>
+        </div>
+        <div class="transport-card" data-v="moto" onclick="selectTransport(this)">
+          <div class="transport-icon">🛵</div>
+          <div class="transport-name" data-i18n="tr5">Moto</div>
+          <div class="transport-eco medium-tag" data-i18n="tr5e">CO₂ moyen</div>
+        </div>
+        <div class="transport-card" data-v="voiture" onclick="selectTransport(this)">
+          <div class="transport-icon">🚗</div>
+          <div class="transport-name" data-i18n="tr6">Voiture</div>
+          <div class="transport-eco high-tag" data-i18n="tr6e">CO₂ élevé</div>
+        </div>
+      </div>
+      <p class="field-hint" id="transport-hint">🌿 Conseil : les transports verts maximisent votre score éco-responsable</p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SANTÉ & ACCESSIBILITÉ (checkboxes multiples)
+    ══════════════════════════════════════════════════════════ -->
+    <div class="field-group">
+      <label class="field-label" data-i18n="lbl-health">💊 Santé &amp; Accessibilité</label>
+      <p class="field-hint mb-3" data-i18n="health-intro">Sélectionnez tout ce qui vous concerne :</p>
+      <div class="health-grid">
+
+        <label class="health-check">
+          <input type="checkbox" value="mobilité réduite" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">♿</span>
+            <span class="health-txt" data-i18n="h1">Mobilité réduite</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="besoin d'ombre" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">☀️</span>
+            <span class="health-txt" data-i18n="h2">Besoin d'ombre</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="faible endurance physique" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">🫀</span>
+            <span class="health-txt" data-i18n="h3">Faible endurance</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="sensible à la chaleur" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">🌡️</span>
+            <span class="health-txt" data-i18n="h4">Sensible à la chaleur</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="malvoyant" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">👁️</span>
+            <span class="health-txt" data-i18n="h5">Malvoyant</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="malentendant" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">👂</span>
+            <span class="health-txt" data-i18n="h6">Malentendant</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="allergie au pollen" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">🤧</span>
+            <span class="health-txt" data-i18n="h7">Allergie au pollen</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="allergie à la poussière" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">💨</span>
+            <span class="health-txt" data-i18n="h8">Allergie à la poussière</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="diabétique" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">💉</span>
+            <span class="health-txt" data-i18n="h9">Diabétique</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="avec poussette ou bébé" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">👶</span>
+            <span class="health-txt" data-i18n="h10">Avec bébé / poussette</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="problème cardiaque" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">❤️</span>
+            <span class="health-txt" data-i18n="h11">Problème cardiaque</span>
+          </span>
+        </label>
+
+        <label class="health-check">
+          <input type="checkbox" value="animal d'assistance" class="health-cb"/>
+          <span class="health-box">
+            <span class="health-ico">🦮</span>
+            <span class="health-txt" data-i18n="h12">Animal d'assistance</span>
+          </span>
+        </label>
+
+      </div>
+
+      <!-- Champ texte libre en complément -->
+      <input type="text" id="contraintes-extra" class="text-input mt-3"
+             placeholder="Autre précision... (ex: grossesse, phobie des espaces fermés)" data-i18n-ph="ph-extra"/>
+    </div>
+
+    <!-- Options météo + audio -->
+    <div class="options-box">
+      <div class="opt-row">
+        <div><div class="opt-title">🌡️ <span data-i18n="o1">Adaptation météo</span></div><div class="opt-desc" data-i18n="o1d">Activités intérieures entre 12h-16h</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-meteo" checked/><span class="slider"></span></label>
+      </div>
+      <div class="opt-row">
+        <div><div class="opt-title">🔊 <span data-i18n="o3">Assistant vocal</span></div><div class="opt-desc" data-i18n="o3d">Lecture audio pour malvoyants</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-audio" checked/><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <button class="btn-gen" id="btn-gen" onclick="generateRoute()">
+      <span>🤖</span> <span data-i18n="btn-gen">Générer mon circuit éco-responsable</span>
+    </button>
+  </section>
+
+  <!-- LOADING -->
+  <div id="loading" class="card hidden text-center" style="padding:3rem 2rem">
+    <div class="spinner"></div>
+    <h3 id="load-title" class="load-title" data-i18n="load1">L'IA analyse vos préférences...</h3>
+    <p id="load-sub" class="load-sub" data-i18n="load2">Gemini prépare votre circuit sur mesure</p>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- ERROR -->
+  <div id="err-box" class="card hidden err-card">
+    <span class="text-2xl">⚠️</span>
+    <div><div class="font-bold" style="color:#c0392b" data-i18n="err-title">Erreur</div><div id="err-msg" class="text-sm text-gray-600 mt-1"></div></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden">
+    <div class="co2-card fade-in d1">
+      <div class="co2-deco"></div>
+      <div class="co2-inner">
+        <div class="co2-header">
+          <div class="co2-icon">🌍</div>
+          <div>
+            <h2 data-i18n="co2-title">Impact Écologique de votre Circuit</h2>
+            <p id="co2-text"></p>
+          </div>
+        </div>
+        <div class="co2-bar"><div id="co2-fill" class="co2-fill"></div></div>
+        <p id="eco-msg" class="eco-msg"></p>
+        <div class="co2-stats">
+          <div class="co2-stat"><div id="co2-num" class="co2-stat-val">—</div><div data-i18n="c1">kg CO₂ économisé</div></div>
+          <div class="co2-stat"><div id="steps-num" class="co2-stat-val">—</div><div data-i18n="c2">étapes au total</div></div>
+          <div class="co2-stat"><div id="transport-badge" class="co2-stat-val">🚶</div><div data-i18n="c3">Mode choisi</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fade-in d2">
+      <h2 class="section-title" data-i18n="map-title">🗺️ Carte du Circuit</h2>
+      <div id="map"></div>
+      <p class="field-hint text-center mt-2" data-i18n="map-tip">Cliquez sur les marqueurs pour voir les détails</p>
+    </div>
+
+    <div class="fade-in d3">
+      <h2 class="section-title" style="margin-bottom:1.5rem" data-i18n="itin-title">📅 Votre Itinéraire Détaillé</h2>
+      <div id="itin-container"></div>
+    </div>
+  </div>
+
+  <!-- EMERGENCY -->
+  <section class="card" style="margin-top:2.5rem">
+    <h2 class="section-title" style="color:#c0392b" data-i18n="urg-title">🚨 Numéros d'Urgence — Marrakech</h2>
+    <div class="urg-grid">
+      <a href="tel:15" class="urg-card" style="--uc:#e74c3c"><span class="urg-icon">🚑</span><div><div class="urg-name" data-i18n="u1">SAMU</div><div class="urg-num" style="color:#e74c3c">15</div></div></a>
+      <a href="tel:19" class="urg-card" style="--uc:#2980b9"><span class="urg-icon">👮</span><div><div class="urg-name" data-i18n="u2">Police</div><div class="urg-num" style="color:#2980b9">19</div></div></a>
+      <a href="tel:15" class="urg-card" style="--uc:#e67e22"><span class="urg-icon">🚒</span><div><div class="urg-name" data-i18n="u3">Pompiers</div><div class="urg-num" style="color:#e67e22">15</div></div></a>
+      <a href="tel:+212524433333" class="urg-card" style="--uc:#f39c12"><span class="urg-icon">🚕</span><div><div class="urg-name" data-i18n="u4">Taxi</div><div class="urg-num" style="color:#f39c12;font-size:13px">0524 43 33 33</div></div></a>
+      <a href="tel:+212524301000" class="urg-card span2" style="--uc:#27ae60"><span class="urg-icon">🏥</span><div><div class="urg-name" data-i18n="u5">CHU Mohammed VI</div><div class="urg-num" style="color:#27ae60">0524 30 10 00</div></div></a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:1.5rem;margin-bottom:3rem">
+    <h2 class="section-title" data-i18n="tr-title">🚌 Transports à Marrakech</h2>
+    <div class="tr-list">
+      <div class="tr-item" style="background:#eff6ff"><span class="tr-icon">🚌</span><div><div class="tr-name" data-i18n="t1">Bus ALSA</div><div class="tr-desc" data-i18n="t1d">Lignes fréquentes · Départ Jemaa el-Fna</div></div></div>
+      <div class="tr-item" style="background:#fefce8"><span class="tr-icon">🐎</span><div><div class="tr-name" data-i18n="t2">Calèche</div><div class="tr-desc" data-i18n="t2d">Circuit médina · 0 émission CO₂</div></div></div>
+      <div class="tr-item" style="background:#f0fdf4"><span class="tr-icon">🛺</span><div><div class="tr-name" data-i18n="t3">Petit Taxi Rouge</div><div class="tr-desc" data-i18n="t3d">Trajets courts · Demander le compteur</div></div></div>
+    </div>
+  </section>
+
+</main>
+
+<button id="audio-fab" onclick="toggleAudio()">
+  <span id="audio-icon">🔊</span><span id="audio-lbl" data-i18n="audio-btn">Audio Guide</span>
+</button>
+
+<footer class="zellige" style="text-align:center;padding:2rem;color:#9ca3af;font-size:13px">
+  Marrakech Éco-Guide IA · Dev4Day Challenge 🌿 · Powered by Gemini
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
+<!-- Inject extra CSS for new components into style.css -->

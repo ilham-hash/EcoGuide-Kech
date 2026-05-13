@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification - Marrakech Éco-Guide IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1a5c38 0%, #c9973a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 90%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            color: #1a5c38;
+            margin-bottom: 10px;
+        }
+        .auth-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #c9973a;
+            box-shadow: 0 0 0 3px rgba(201, 151, 58, 0.1);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1a5c38 0%, #2d8659 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .toggle-mode {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .toggle-mode button {
+            background: none;
+            border: none;
+            color: #c9973a;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        .error-msg {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+        .success-msg {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+        .loading {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: dots 1.4s infinite;
+            margin: 0 2px;
+        }
+        @keyframes dots {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="auth-header">
+        <h1>🗺️ Marrakech Éco-Guide</h1>
+        <p id="auth-subtitle">Connectez-vous pour créer votre circuit</p>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+    <div class="success-msg" id="success-msg"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form" class="auth-form">
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="login-email">📧 Email</label>
+                <input type="email" id="login-email" required placeholder="votre@email.com">
+            </div>
+            <div class="form-group">
+                <label for="login-password">🔐 Mot de passe</label>
+                <input type="password" id="login-password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-primary" id="btn-login">Se connecter</button>
+        </form>
+
+        <div class="toggle-mode">
+            Pas de compte ? 
+            <button type="button" onclick="toggleAuthMode()">S'inscrire ici</button>
+        </div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signup-form" class="auth-form" style="display: none;">
+        <form onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label for="signup-name">👤 Nom complet</label>
+                <input type="text" id="signup-name" placeholder="Jean Dupont">
+            </div>
+            <div class="form-group">
+                <label for="signup-email">📧 Email</label>
+                <input type="email" id="signup-email" required placeholder="votre@email.com">
+            </div>
+            <div class="form-group">
+                <label for="signup-password">🔐 Mot de passe</label>
+                <input type="password" id="signup-password" required placeholder="Minimum 6 caractères">
+            </div>
+            <div class="form-group">
+                <label for="signup-password-confirm">🔐 Confirmer le mot de passe</label>
+                <input type="password" id="signup-password-confirm" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-primary" id="btn-signup">Créer mon compte</button>
+        </form>
+
+        <div class="toggle-mode">
+            Déjà inscrit ? 
+            <button type="button" onclick="toggleAuthMode()">Se connecter</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:5000';
+
+    function toggleAuthMode() {
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const subtitle = document.getElementById('auth-subtitle');
+
+        if (loginForm.style.display === 'none') {
+            loginForm.style.display = 'block';
+            signupForm.style.display = 'none';
+            subtitle.textContent = 'Connectez-vous pour créer votre circuit';
+        } else {
+            loginForm.style.display = 'none';
+            signupForm.style.display = 'block';
+            subtitle.textContent = 'Créez votre compte gratuit';
+        }
+        clearMessages();
+    }
+
+    function showError(message) {
+        const errorEl = document.getElementById('error-msg');
+        errorEl.textContent = '❌ ' + message;
+        errorEl.style.display = 'block';
+        setTimeout(() => {
+            errorEl.style.display = 'none';
+        }, 5000);
+    }
+
+    function showSuccess(message) {
+        const successEl = document.getElementById('success-msg');
+        successEl.textContent = '✅ ' + message;
+        successEl.style.display = 'block';
+    }
+
+    function clearMessages() {
+        document.getElementById('error-msg').style.display = 'none';
+        document.getElementById('success-msg').style.display = 'none';
+    }
+
+    async function handleLogin(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('btn-login');
+
+        btn.disabled = true;
+        btn.textContent = 'Connexion...';
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Sauvegarder l'info utilisateur
+                localStorage.setItem('user', JSON.stringify(data.user));
+                localStorage.setItem('isAuthenticated', 'true');
+                
+                showSuccess(data.message || 'Connexion réussie !');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                showError(data.error || 'Erreur de connexion');
+            }
+        } catch (err) {
+            showError('Impossible de contacter le serveur. Vérifiez que Flask tourne.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Se connecter';
+        }
+    }
+
+    async function handleSignup(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const nom = document.getElementById('signup-name').value;
+        const email = document.getElementById('signup-email').value;
+        const password = document.getElementById('signup-password').value;
+        const passwordConfirm = document.getElementById('signup-password-confirm').value;
+        const btn = document.getElementById('btn-signup');
+
+        if (password !== passwordConfirm) {
+            showError('Les mots de passe ne correspondent pas');
+            return;
+        }
+
+        if (password.length < 6) {
+            showError('Le mot de passe doit contenir au moins 6 caractères');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Création du compte...';
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, nom })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showSuccess('Compte créé ! Vous pouvez maintenant vous connecter.');
+                document.getElementById('signup-form').reset();
+                setTimeout(() => {
+                    toggleAuthMode();
+                }, 1500);
+            } else {
+                showError(data.error || 'Erreur lors de la création du compte');
+            }
+        } catch (err) {
+            showError('Impossible de contacter le serveur. Vérifiez que Flask tourne.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Créer mon compte';
+        }
+    }
+</script>
+
+</body>
+</html>
